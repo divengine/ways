@@ -76,6 +76,48 @@ final class WaysTest extends TestCase
         self::assertSame(0, ways::getTotalExecutions());
     }
 
+    public function testRegistryDescribesWaysControllersHooksAndRules(): void
+    {
+        $line = __LINE__ + 1;
+        ways::listen('get://hello/{name}', function (array $data, array $args): array {
+            return ['message' => "Hello {$args['name']}"];
+        }, [ways::PROPERTY_ID => 'hello', ways::PROPERTY_RULES => ['open']]);
+        ways::listen('post-put://items', 'items@Save');
+        ways::hook(DIV_WAYS_BEFORE_RUN, 'hello', static fn (array $data): array => $data);
+        ways::rule('open', static fn (): bool => true);
+
+        $registry = ways::getRegistry();
+
+        self::assertSame('2.6.0', $registry['version']);
+        self::assertContains(['way' => 'hello/{name}', 'method' => 'GET', 'controller' => 'hello'], $registry['listen']);
+        self::assertContains(['way' => 'items/', 'method' => 'POST', 'controller' => 'items@Save'], $registry['listen']);
+        self::assertContains(['way' => 'items/', 'method' => 'PUT', 'controller' => 'items@Save'], $registry['listen']);
+
+        $hello = $registry['controllers']['hello'];
+        self::assertTrue($hello['is_closure']);
+        self::assertSame(['open'], $hello['properties']['rules']);
+        self::assertSame(__FILE__, $hello['file']);
+        self::assertSame($line, $hello['line']);
+
+        self::assertSame('hello', $registry['hooks'][0]['controller']);
+        self::assertSame('before run', $registry['hooks'][0]['moment']);
+        self::assertSame(__FILE__, $registry['hooks'][0]['file']);
+        self::assertSame(__FILE__, $registry['rules']['open']['file']);
+
+        self::assertNotFalse(json_encode($registry));
+    }
+
+    public function testRegistryShowsTheStateOfARun(): void
+    {
+        ways::listen('/home', static fn (array $data): array => $data, 'home');
+
+        ways::invoke('/home');
+        $state = ways::getRegistry()['state'];
+
+        self::assertSame(1, $state['executions']);
+        self::assertNotFalse(json_encode($state));
+    }
+
     private function resetWaysState(): void
     {
         $class = new ReflectionClass(ways::class);

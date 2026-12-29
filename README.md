@@ -136,6 +136,28 @@ ways::bootstrap();
 php one_script.php hello Peter
 ```
 
+## Registry
+
+`ways::getRegistry()` returns what Ways has registered so far, as plain data that
+`json_encode` can write: the ways listened to (way, method, controller), the
+controllers with their properties, the hooks, the rules and the state of the run
+(current way, executions, controllers done). Closures and callables are given by
+their place in the code, `file` and `line`. It changes nothing in Ways; it is
+meant for tools that look at a running program, such as a debugger or an IDE.
+
+```php
+<?php
+
+use divengine\ways;
+
+ways::listen("get://hello/{name}", function ($data, $args) {
+    echo "Hello {$args['name']}";
+}, "hello");
+
+echo json_encode(ways::getRegistry()["listen"]);
+// [{"way":"hello/{name}","method":"GET","controller":"hello"}]
+```
+
 ## Documentation
 
 The Markdown documentation lives in `docs/`. Release builds generate a PDF with

@@ -55,7 +55,7 @@ class ways
 
     const PROPERTY_RULES = 'rules';
 
-    private static $__version = '2.5.0';
+    private static $__version = '2.6.0';
 
     private static $__way_var;
 
@@ -1767,6 +1767,168 @@ class ways
         }
 
         return self::$__is_cli;
+    }
+
+    /**
+     * What Ways has registered so far, as plain data that json_encode can write: the ways listened
+     * to, the controllers, the hooks, the rules and the current state of the run. Closures and
+     * callables are given as their place in the code (file and line), not as values.
+     *
+     * Meant for tools that look at a running program, such as a debugger or an IDE: it changes
+     * nothing in Ways.
+     *
+     * @return array{version: string, listen: list<array<string, mixed>>, controllers: array<string, array<string, mixed>>, hooks: list<array<string, mixed>>, rules: array<string, array<string, mixed>>, state: array<string, mixed>}
+     */
+    public static function getRegistry(): array
+    {
+        $listen = [];
+        foreach (self::$__listen as $way => $methods) {
+            foreach ($methods as $method => $controllers) {
+                foreach ($controllers as $controller) {
+                    $listen[] = [
+                        'way'        => (string) $way,
+                        'method'     => (string) $method,
+                        'controller' => is_string($controller) ? $controller : self::describeCallable($controller)['name'],
+                    ];
+                }
+            }
+        }
+
+        $controllers = [];
+        foreach (self::$__controllers as $id => $controller) {
+            $properties = $controller['prop'] ?? [];
+            unset($properties['listen']);
+            $entry = [
+                'id'         => (string) $id,
+                'class_name' => $controller['class_name'] ?? null,
+                'path'       => $controller['path'] ?? null,
+                'is_closure' => (bool) ($controller['is_closure'] ?? false),
+                'properties' => self::plain($properties),
+            ];
+            if (!empty($controller['is_closure']) && isset($controller['closure'])) {
+                $entry += self::describeCallable($controller['closure']);
+            }
+            $controllers[(string) $id] = $entry;
+        }
+
+        $moments = [
+            DIV_WAYS_BEFORE_INCLUDE => 'before include',
+            DIV_WAYS_BEFORE_RUN     => 'before run',
+            DIV_WAYS_BEFORE_OUTPUT  => 'before output',
+            DIV_WAYS_AFTER_RUN      => 'after run',
+        ];
+        $hooks = [];
+        foreach (self::$__hooks as $controller => $byMoment) {
+            foreach ($byMoment as $moment => $calls) {
+                foreach ($calls as $call) {
+                    $hooks[] = [
+                        'controller' => (string) $controller,
+                        'moment'     => $moments[$moment] ?? (string) $moment,
+                    ] + self::describeCallable($call);
+                }
+            }
+        }
+
+        $rules = [];
+        foreach (self::$__rules as $name => $rule) {
+            $rules[(string) $name] = ['name' => (string) $name] + self::describeCallable($rule);
+        }
+
+        return [
+            'version'     => self::$__version,
+            'listen'      => $listen,
+            'controllers' => $controllers,
+            'hooks'       => $hooks,
+            'rules'       => $rules,
+            'state'       => [
+                'way_var'         => self::$__way_var,
+                'default_way'     => self::$__default_way,
+                'current_way'     => self::$__current_way,
+                'way_id'          => self::$__way_id,
+                'current_way_id'  => self::$__current_way_id,
+                'request_method'  => self::$__request_method,
+                'executions'      => self::$__executed,
+                'done'            => self::plain(self::$__done),
+                'args'            => self::plain(self::$__args_by_controller),
+            ],
+        ];
+    }
+
+    /**
+     * A callable as data: its name, and the file and line where its code starts when PHP knows them.
+     *
+     * @param mixed $callable
+     *
+     * @return array{name: string, file: string|null, line: int|null}
+     */
+    private static function describeCallable($callable): array
+    {
+        $name = 'callable';
+        $reflection = null;
+
+        try {
+            if ($callable instanceof \Closure) {
+                $name = 'closure';
+                $reflection = new \ReflectionFunction($callable);
+            } elseif (is_string($callable) && strpos($callable, '::') !== false) {
+                $name = $callable;
+                $reflection = new \ReflectionMethod($callable);
+            } elseif (is_string($callable)) {
+                $name = $callable;
+                $reflection = function_exists($callable) ? new \ReflectionFunction($callable) : null;
+            } elseif (is_array($callable) && count($callable) === 2) {
+                $class = is_object($callable[0]) ? get_class($callable[0]) : (string) $callable[0];
+                $name = $class . '::' . $callable[1];
+                $reflection = new \ReflectionMethod($class, (string) $callable[1]);
+            } elseif (is_object($callable)) {
+                $name = get_class($callable);
+                $reflection = method_exists($callable, '__invoke') ? new \ReflectionMethod($callable, '__invoke') : null;
+            }
+        } catch (\ReflectionException $e) {
+            $reflection = null;
+        }
+
+        $file = $reflection !== null ? $reflection->getFileName() : false;
+        $line = $reflection !== null ? $reflection->getStartLine() : false;
+
+        return [
+            'name' => $name,
+            'file' => $file === false ? null : $file,
+            'line' => $line === false ? null : $line,
+        ];
+    }
+
+    /**
+     * A value as data json_encode can write: callables become their description, other objects
+     * their class name.
+     *
+     * @param mixed $value
+     *
+     * @return mixed
+     */
+    private static function plain($value)
+    {
+        if (is_array($value)) {
+            $out = [];
+            foreach ($value as $key => $item) {
+                $out[$key] = self::plain($item);
+            }
+            return $out;
+        }
+
+        if ($value instanceof \Closure) {
+            return self::describeCallable($value);
+        }
+
+        if (is_object($value)) {
+            return ['object' => get_class($value)];
+        }
+
+        if (is_resource($value)) {
+            return ['resource' => get_resource_type($value)];
+        }
+
+        return $value;
     }
 
     // ----------------- UTILS -----------------------

@@ -9,7 +9,7 @@
     "controllers"
   ],
   "homepage": "https://divengine.com/ways",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "require": {
     "php": ">=8.0.0",
     "ext-json": "*"
