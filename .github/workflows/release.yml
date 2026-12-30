@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # wkhtmltopdf, which the PDF covers use, is not in Ubuntu 26.04 (ubuntu-latest since late 2026)
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
