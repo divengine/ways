@@ -128,7 +128,9 @@ final class WaysTest extends TestCase
                 continue;
             }
 
-            $property->setAccessible(true);
+            if (PHP_VERSION_ID < 80100) { // no effect since PHP 8.1, deprecated in 8.5
+                $property->setAccessible(true);
+            }
             $property->setValue(null, $defaults[$property->getName()] ?? null);
         }
     }
