@@ -104,7 +104,8 @@ final class WaysTest extends TestCase
 
         $registry = ways::getRegistry();
 
-        self::assertSame('2.6.0', $registry['version']);
+        $composer = json_decode((string) file_get_contents(__DIR__ . '/../composer.json'), true);
+        self::assertSame($composer['version'], $registry['version']);
         self::assertContains(['way' => 'hello/{name}', 'method' => 'GET', 'controller' => 'hello'], $registry['listen']);
         self::assertContains(['way' => 'items/', 'method' => 'POST', 'controller' => 'items@Save'], $registry['listen']);
         self::assertContains(['way' => 'items/', 'method' => 'PUT', 'controller' => 'items@Save'], $registry['listen']);
