@@ -144,7 +144,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: Div PHP Ways ${{ steps.meta.outputs.version }}
+          name: Divengine PHP Ways ${{ steps.meta.outputs.version }}
           body_path: ${{ steps.notes.outputs.path }}
           files: |
             build/ways-${{ steps.meta.outputs.version }}.zip

@@ -1,4 +1,4 @@
-# Div PHP Ways
+# Divengine PHP Ways
 
 [![Latest Stable Version](https://poser.pugx.org/divengine/ways/v)](https://packagist.org/packages/divengine/ways)
 [![Total Downloads](https://poser.pugx.org/divengine/ways/downloads)](https://packagist.org/packages/divengine/ways)
@@ -6,7 +6,7 @@
 [![License](https://poser.pugx.org/divengine/ways/license)](https://packagist.org/packages/divengine/ways)
 [![PHP Version Require](https://poser.pugx.org/divengine/ways/require/php)](https://packagist.org/packages/divengine/ways)
 
-Div PHP Ways is a small routing and control-flow library for PHP applications. A
+Divengine PHP Ways is a small routing and control-flow library for PHP applications. A
 "way" is different from a traditional route: it identifies a control point that
 can execute work, register more control points, exchange data, run hooks, and be
 called from HTTP, CLI, or directly from PHP code.
