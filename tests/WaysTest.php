@@ -59,6 +59,22 @@ final class WaysTest extends TestCase
         self::assertSame('Peter', $result['user']);
     }
 
+    public function testAfterRunHookSeesAndChangesTheControllerData(): void
+    {
+        ways::listen('/home', function (array $data): array {
+            return ['user' => 'Ada'];
+        }, 'home');
+
+        ways::hook(DIV_WAYS_AFTER_RUN, 'home', function (array $data): array {
+            $data['greeting'] = 'Hello ' . $data['user'];
+            return $data;
+        });
+
+        $result = ways::invoke('/home');
+
+        self::assertSame('Hello Ada', $result['greeting']);
+    }
+
     public function testRuleCanPreventControllerExecution(): void
     {
         ways::rule('deny', static fn (): bool => false);

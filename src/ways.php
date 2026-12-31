@@ -55,7 +55,7 @@ class ways
 
     const PROPERTY_RULES = 'rules';
 
-    private static $__version = '2.6.0';
+    private static $__version = '2.6.1';
 
     private static $__way_var;
 
@@ -1221,7 +1221,7 @@ class ways
 
                 // hook after run
                 if (isset($hooks[DIV_WAYS_AFTER_RUN])) {
-                    $result = self::processHooks($hooks[DIV_WAYS_BEFORE_OUTPUT], $data, $args, $output, $show_output);
+                    $result = self::processHooks($hooks[DIV_WAYS_AFTER_RUN], $data, $args, $output, $show_output);
                     $data = self::cop($data, $result);
                 }
             }
