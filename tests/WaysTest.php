@@ -59,6 +59,22 @@ final class WaysTest extends TestCase
         self::assertSame('Peter', $result['user']);
     }
 
+    public function testAfterRunHookSeesAndChangesTheControllerData(): void
+    {
+        ways::listen('/home', function (array $data): array {
+            return ['user' => 'Ada'];
+        }, 'home');
+
+        ways::hook(DIV_WAYS_AFTER_RUN, 'home', function (array $data): array {
+            $data['greeting'] = 'Hello ' . $data['user'];
+            return $data;
+        });
+
+        $result = ways::invoke('/home');
+
+        self::assertSame('Hello Ada', $result['greeting']);
+    }
+
     public function testRuleCanPreventControllerExecution(): void
     {
         ways::rule('deny', static fn (): bool => false);
@@ -88,7 +104,8 @@ final class WaysTest extends TestCase
 
         $registry = ways::getRegistry();
 
-        self::assertSame('2.6.0', $registry['version']);
+        $composer = json_decode((string) file_get_contents(__DIR__ . '/../composer.json'), true);
+        self::assertSame($composer['version'], $registry['version']);
         self::assertContains(['way' => 'hello/{name}', 'method' => 'GET', 'controller' => 'hello'], $registry['listen']);
         self::assertContains(['way' => 'items/', 'method' => 'POST', 'controller' => 'items@Save'], $registry['listen']);
         self::assertContains(['way' => 'items/', 'method' => 'PUT', 'controller' => 'items@Save'], $registry['listen']);
