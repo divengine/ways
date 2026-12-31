@@ -1,6 +1,6 @@
 [![Readme Card](https://github-readme-stats.vercel.app/api/pin/?username=divengine&repo=ways&show_owner=true&rand=23)](https://github.com/anuraghazra/github-readme-stats)
 
-[[Introduction to Div PHP Ways]]
+[[Introduction to Divengine PHP Ways]]
 [[Getting started]]
 [[Call a static method]]
 [[CLI app]]

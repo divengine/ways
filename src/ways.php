@@ -5,7 +5,7 @@ namespace divengine;
 use RuntimeException;
 
 /**
- * Div PHP Ways
+ * Divengine PHP Ways
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
