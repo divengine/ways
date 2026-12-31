@@ -358,7 +358,7 @@ def main():
         data = json.loads(composer.read_text(encoding="utf-8"))
         version = (data.get("version") or "").strip()
 
-    title = "Div PHP Ways"
+    title = "Divengine PHP Ways"
     subtitle = "Routing and control flow for PHP applications"
     author = "Rafa Rodríguez (@rafageist)"
     org = "Divengine Software Solutions (divengine.com)"
